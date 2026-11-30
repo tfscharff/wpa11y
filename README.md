@@ -57,6 +57,7 @@ workflow from the Actions tab if the daily scan stops.
 
 ## Changelog
 
+- **1.5.1** (2026-11-30) — The plugin's author is now listed as Thomas Scharff. No change to how the plugin works.
 - **1.5.0** (2026-10-28) — Email notifications (Settings → Email notifications): when a scan finds new, undismissed errors or warnings on a page, one plain-text email names the page, lists the new issues by rule and links to its detail. Send to one address, or to each page's owner through the [Sitemap plugin (wpshare)](https://github.com/tfscharff/wpshare/releases/latest); without wpshare, wpa11y works as before and Settings says where to get it. Unchanged rescans, failed scans and the site's first scan send nothing.
 - **1.4.0** (2026-10-28) — Page detail: a warning group with two or more items has **Dismiss all N…**, which dismisses every warning listed in that rule group with one note. Each still gets its own log row and Undo; ones already dismissed are skipped, and if the page is out of date with the latest scan nothing is dismissed. Floor Maps alone had 85 identical color-contrast reviews.
 - **1.3.3** (2026-10-15) — The scanner waits 3 seconds between pages, and when Cloudflare answers with its rate-limit challenge (HTTP 429) it backs off 1, 2, then 4 minutes and retries that page (up to 20 minutes of waiting per run). The 2026-10-15 daily scan lost 25 of 39 pages to that challenge.
