@@ -3,7 +3,7 @@
  * Plugin Name:       wpa11y
  * Description:       Site accessibility dashboard for editors. A daily axe scan on GitHub Actions reports every published page; editors drill into issues, review and dismiss warnings, and rescan a page.
  * Version:           1.5.0
- * Author:            Madeleine Clark Wallace Library
+ * Author:            Thomas Scharff
  * License:           GPL-2.0+
  * Requires at least: 6.0
  * Requires PHP:      7.4
