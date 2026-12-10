@@ -1,6 +1,6 @@
 <?php
 // URL normalizing.
-check( 'normalize: trailing slash, lowercase host', wpa11y_normalize_url( 'https://Library.WheatonCollege.edu/about' ), WT_SITE . '/about/' );
+check( 'normalize: trailing slash, lowercase host', wpa11y_normalize_url( 'https://Library.Example.edu/about' ), WT_SITE . '/about/' );
 check( 'normalize: keeps query', wpa11y_normalize_url( WT_SITE . '/?page_id=5' ), WT_SITE . '/?page_id=5' );
 check( 'normalize: rejects relative', wpa11y_normalize_url( '/about/' ), '' );
 
@@ -89,7 +89,7 @@ check( 'clean: issue type matched exactly', $with( array( wt_issue( 'ERROR', 'x'
 check( 'clean: issue without a code refused', $with( array( wt_issue( 'error', '', 'p' ) ) )->get_error_code(), 'wpa11y_bad_issue' );
 check( 'clean: issues as a string refused', $with( 'x' )->get_error_code(), 'wpa11y_bad_issues' );
 check( 'clean: url on another host refused', $with( array(), array( 'url' => 'https://evil.example/page-10/' ) )->get_error_code(), 'wpa11y_url_mismatch' );
-check( 'clean: url differing only by scheme refused', $with( array(), array( 'url' => 'http://library.wheatoncollege.edu/page-10/' ) )->get_error_code(), 'wpa11y_url_mismatch' );
+check( 'clean: url differing only by scheme refused', $with( array(), array( 'url' => 'http://library.example.edu/page-10/' ) )->get_error_code(), 'wpa11y_url_mismatch' );
 check( 'clean: empty issue list is a clean page', $with( array() )['issues'], array() );
 check( 'clean: blank error is not a failure report', $with( array(), array( 'error' => '   ' ) ), array( 'scanned_at' => '2026-09-30T10:04:11Z', 'url' => WT_SITE . '/page-10', 'issues' => array() ) );
 check( 'clean: failure message clipped to 500', strlen( $with( array(), array( 'error' => str_repeat( 'e', 900 ) ) )['error'] ), 500 );

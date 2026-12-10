@@ -12,7 +12,7 @@ const list = {
 	content: '<ul class="wp-block-list"><li>Physical condition: The item is moldy.</li>\n<li>Additional copies: Duplicated items.</li></ul>',
 	innerBlocks: [li('li1', 'Physical condition: The item is moldy.'), li('li2', 'Additional copies: Duplicated items.')],
 };
-const image = { clientId: 'img', name: 'core/image', content: '<figure class="wp-block-image"><img src="https://library.wheatoncollege.edu/a.png" alt=""/></figure>', innerBlocks: [] };
+const image = { clientId: 'img', name: 'core/image', content: '<figure class="wp-block-image"><img src="https://library.example.edu/a.png" alt=""/></figure>', innerBlocks: [] };
 const quote = { clientId: 'para', name: 'core/paragraph', content: "<p>It's the library's \"best\" room -- open late...</p>", innerBlocks: [] };
 const group = {
 	clientId: 'group', name: 'core/group',
@@ -46,7 +46,7 @@ test('findBlockId: one list item selects that item', () => {
 });
 
 test('findBlockId: an element with no text is found by src', () => {
-	const issue = { context: '<img src="https://library.wheatoncollege.edu/a.png" alt="">', text: '' };
+	const issue = { context: '<img src="https://library.example.edu/a.png" alt="">', text: '' };
 	assert.equal(find.findBlockId(blocks, issue, contentOf), 'img');
 });
 
