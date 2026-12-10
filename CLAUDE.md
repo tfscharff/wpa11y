@@ -15,9 +15,9 @@ release via `bin/release.sh` (see README "Development").
 
 ## Background the user has already given
 
-- Target site: library.wheatoncollege.edu (WordPress on WP Engine behind Cloudflare). Theme repo:
-  `C:\Users\thoma\Documents\wheatonlibrary`. That folder **live-syncs to production**, so never put
-  plugin files, notes or tests there.
+- Target site: a college library's WordPress site (WP Engine behind Cloudflare). Its theme folder
+  under `C:\Users\thoma\Documents\` **live-syncs to production**, so never put plugin files, notes
+  or tests there.
 - This replaces the Equalize Digital **Accessibility Checker** plugin. The user's complaints about it:
   its emails don't say which page has the issue, and "needs review" items can't be dismissed
   permanently. Both must be solved here.
@@ -83,8 +83,8 @@ release via `bin/release.sh` (see README "Development").
 ## Tooling on this PC
 
 - PHP CLI: `C:\Users\thoma\bin\php\php.exe` (on PATH). Run `php -l` on every PHP file. Unit-test
-  with small stub harnesses (see `C:\Users\thoma\Documents\wheatonlibrary-specs\tests\` for the
-  pattern). There's no local WordPress install.
+  with small stub harnesses (see `tests/bootstrap.php` for the pattern). There's no local
+  WordPress install.
 - Node is on PATH. `C:\Users\thoma\Documents\pa11y\pa11y-dashboard\node_modules\` contains pa11y,
   HTML_CodeSniffer (`@pa11y\html_codesniffer\build\HTMLCS.js`) and Puppeteer. The Chrome it uses needs `PUPPETEER_CACHE_DIR=C:\Users\thoma\Documents\pa11y\chrome`.
 - Verify UI in the real editor on the live site only after the user installs a release. Opening

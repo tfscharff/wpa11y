@@ -51,7 +51,7 @@ workflow from the Actions tab if the daily scan stops.
 - Plugin tests: `php tests/run.php` (stub harness, no WordPress needed); `php -l wpa11y.php`.
 - Editor-script tests: `node --test "tests/js/*.test.mjs"`.
 - Scanner tests: `cd scanner && npm test`. Scan one page locally without WordPress:
-  `node scan.mjs --print https://library.wheatoncollege.edu/`.
+  `node scan.mjs --print https://library.example.edu/`.
 - Every commit to `main` is a release: bump `Version:` and `WPA11Y_VERSION`, add a changelog line,
   commit, push, then `bin/release.sh X.Y.Z "notes"` (add `--prerelease` for unfinished builds).
 

@@ -5,7 +5,7 @@ import {
 	resultPayload, failurePayload, makeClient, runScan, videoFacts, dropDescribedSilentVideos, retryNotReady,
 } from './lib.mjs';
 
-const SITE = 'https://library.wheatoncollege.edu';
+const SITE = 'https://library.example.edu';
 const page = (id, path) => ({ id, url: `${SITE}${path}`, type: 'page', title: `Page ${id}` });
 
 const axe = {
@@ -52,14 +52,14 @@ test('isChallenge: Cloudflare challenge pages, not the JS Detections script', ()
 
 test('isSiteUrl: same origin only', () => {
 	assert.equal(isSiteUrl(`${SITE}/about/`, SITE), true);
-	assert.equal(isSiteUrl('https://library.wheatoncollege.edu.evil.com/', SITE), false);
-	assert.equal(isSiteUrl('http://library.wheatoncollege.edu/about/', SITE), false);
-	assert.equal(isSiteUrl(`https://user:pw@library.wheatoncollege.edu/`, SITE), false);
+	assert.equal(isSiteUrl('https://library.example.edu.evil.com/', SITE), false);
+	assert.equal(isSiteUrl('http://library.example.edu/about/', SITE), false);
+	assert.equal(isSiteUrl(`https://user:pw@library.example.edu/`, SITE), false);
 	assert.equal(isSiteUrl('not a url', SITE), false);
 });
 
 test('normalizeUrl: trailing slash, lowercase host, keeps query', () => {
-	assert.equal(normalizeUrl('https://Library.WheatonCollege.edu/about'), `${SITE}/about/`);
+	assert.equal(normalizeUrl('https://Library.Example.edu/about'), `${SITE}/about/`);
 	assert.equal(normalizeUrl(`${SITE}/?page_id=5`), `${SITE}/?page_id=5`);
 	assert.equal(normalizeUrl('nope'), null);
 });

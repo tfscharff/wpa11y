@@ -1,11 +1,11 @@
 <?php
 // Minimal WordPress stand-ins so wpa11y.php can be unit-tested with the PHP CLI.
-// Pattern from wheatonlibrary-specs/tests. Only what the plugin calls is stubbed.
+// Only what the plugin calls is stubbed.
 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'MINUTE_IN_SECONDS', 60 );
-define( 'WT_SITE', 'https://library.wheatoncollege.edu' );
+define( 'WT_SITE', 'https://library.example.edu' );
 
 $GLOBALS['wt_results'] = array( 'pass' => 0, 'fail' => 0 );
 $GLOBALS['wt_hooks']   = array();
