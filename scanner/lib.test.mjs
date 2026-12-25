@@ -287,6 +287,67 @@ test('runScan: other scan errors are not retried', async () => {
 	assert.equal(calls, 1);
 });
 
+test('runScan: a gateway error that passes on the next try is not a failure', async () => {
+	const client = fakeClient([page(1, '/a/')]);
+	let calls = 0;
+	const slept = [];
+	const logged = [];
+	const errors = [];
+	const scan = async () => { if (++calls < 2) throw new Error('HTTP 504'); return []; };
+	const log = { log: line => logged.push(line), error: line => errors.push(line) };
+	const summary = await runScan({ client, scan, log, now, sleep: async ms => { slept.push(ms); }, gatewayBackoff: [15000, 45000] });
+	assert.deepEqual(summary, { scanned: 1, failed: 0 });
+	assert.deepEqual(slept, [15000]);
+	assert.equal(logged[0], `${SITE}/a/: HTTP 504, waiting 15s`);
+	assert.deepEqual(errors, []);
+	assert.equal(client.posted.length, 1);
+	assert.ok(!client.posted[0].error);
+});
+
+test('runScan: a gateway error that never clears fails the page after the retries', async () => {
+	for (const status of [502, 503, 504]) {
+		const client = fakeClient([page(1, '/a/')]);
+		let calls = 0;
+		const slept = [];
+		const scan = async () => { calls++; throw new Error(`HTTP ${status}`); };
+		const summary = await runScan({ client, scan, log: quiet, now, sleep: async ms => { slept.push(ms); }, gatewayBackoff: [15000, 45000] });
+		assert.deepEqual(summary, { scanned: 1, failed: 1 });
+		assert.equal(calls, 3);
+		assert.deepEqual(slept, [15000, 45000]);
+		assert.equal(client.posted[0].error, `HTTP ${status}`);
+	}
+});
+
+test('runScan: gateway and challenge waits share one budget but count their own steps', async () => {
+	const client = fakeClient([page(1, '/a/'), page(2, '/b/')]);
+	const slept = [];
+	const replies = ['HTTP 504', 'Cloudflare challenge page (HTTP 429)', null];
+	const scan = async url => {
+		if (url.endsWith('/b/')) throw new Error('HTTP 503');
+		const reply = replies.shift();
+		if (reply) throw new Error(reply);
+		return [];
+	};
+	const summary = await runScan({
+		client, scan, log: quiet, now, sleep: async ms => { slept.push(ms); },
+		backoff: [60000, 120000], gatewayBackoff: [15000, 45000], budget: 100000,
+	});
+	assert.deepEqual(summary, { scanned: 2, failed: 1 });
+	// Page 1 waits 15s + 60s (the first challenge step). Page 2 waits 15s; 45s more would pass 100s.
+	assert.deepEqual(slept, [15000, 60000, 15000]);
+	assert.equal(client.posted[1].error, 'HTTP 503');
+});
+
+test('runScan: only 502, 503 and 504 are retried as gateway errors', async () => {
+	for (const message of ['HTTP 500', 'HTTP 404', 'HTTP 501', 'HTTP 505', 'Navigation timeout']) {
+		const client = fakeClient([page(1, '/a/')]);
+		let calls = 0;
+		await runScan({ client, scan: async () => { calls++; throw new Error(message); }, log: quiet, now, sleep: async () => { throw new Error('should not wait'); }, gatewayBackoff: [15000, 45000] });
+		assert.equal(calls, 1, message);
+		assert.equal(client.posted[0].error, message);
+	}
+});
+
 test('runScan: a page list that cannot be fetched stops the run before scan-complete', async () => {
 	let completed = false;
 	const client = { pages: async () => { throw new Error('GET /pages → 401: no'); }, postResult: async () => {}, scanComplete: async () => { completed = true; } };
