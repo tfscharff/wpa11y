@@ -169,16 +169,29 @@ export function makeClient({ site, secret, fetchFn = fetch }) {
 // Scans pages one at a time. A page that fails to scan is still reported (as
 // an error) so the plugin can say so; nothing stops the rest of the run.
 // Cloudflare rate-limits a runner that loads uncached pages back to back (HTTP 429
-// challenge). gap paces pages; a challenge waits each backoff step and retries the
-// page, until the run has waited budget ms in all, then pages fail as before.
-async function scanPaced(scan, url, state, { sleep, backoff, budget, log }) {
-	for (let n = 0; ; n++) {
+// challenge), and the host now and then answers one request with a gateway error
+// (HTTP 502, 503 or 504). gap paces pages; either kind waits each step of its own
+// list (backoff or gatewayBackoff) and retries the page. The waits of both share one
+// budget: once the run has waited budget ms in all, pages fail at once. Any other
+// error is not retried.
+async function scanPaced(scan, url, state, { sleep, backoff, gatewayBackoff, budget, log }) {
+	let challenges = 0;
+	let gateways = 0;
+	for (;;) {
 		try {
 			return await scan(url);
 		} catch (err) {
-			const delay = backoff[n];
-			if (!/Cloudflare challenge page/.test(String(err && err.message)) || delay === undefined || state.waited + delay > budget) throw err;
-			log.log(`${url}: Cloudflare challenge, waiting ${delay / 1000}s`);
+			const message = String(err && err.message);
+			let delay, reason;
+			if (/Cloudflare challenge page/.test(message)) {
+				delay = backoff[challenges++];
+				reason = 'Cloudflare challenge';
+			} else if (/^HTTP 50[234]$/.test(message)) {
+				delay = gatewayBackoff[gateways++];
+				reason = message;
+			}
+			if (delay === undefined || state.waited + delay > budget) throw err;
+			log.log(`${url}: ${reason}, waiting ${delay / 1000}s`);
 			state.waited += delay;
 			await sleep(delay);
 		}
@@ -187,7 +200,7 @@ async function scanPaced(scan, url, state, { sleep, backoff, budget, log }) {
 
 export async function runScan({
 	client, scan, onlyUrl = '', log = console, now = () => new Date(),
-	sleep = ms => new Promise(r => setTimeout(r, ms)), gap = 0, backoff = [], budget = 0,
+	sleep = ms => new Promise(r => setTimeout(r, ms)), gap = 0, backoff = [], gatewayBackoff = [], budget = 0,
 }) {
 	const pages = selectPages(await client.pages(), onlyUrl);
 	const state = { waited: 0 };
@@ -198,7 +211,7 @@ export async function runScan({
 		let ok = true;
 		let body;
 		try {
-			body = resultPayload(page, await scanPaced(scan, page.url, state, { sleep, backoff, budget: budget || Infinity, log }), scannedAt);
+			body = resultPayload(page, await scanPaced(scan, page.url, state, { sleep, backoff, gatewayBackoff, budget: budget || Infinity, log }), scannedAt);
 			log.log(`${page.url}: ${body.issues.length} issue(s)`);
 		} catch (err) {
 			ok = false;

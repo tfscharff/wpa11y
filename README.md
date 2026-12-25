@@ -43,6 +43,9 @@ workflow from the Actions tab if the daily scan stops.
 - `scanner/` — Node script run by `.github/workflows/scan.yml` (daily at 9:17 UTC, or one URL on
   demand). It gets the page list from `GET /wp-json/wpa11y/v1/pages`, scans each page with
   Puppeteer + axe, and posts results to `POST /wp-json/wpa11y/v1/results` with the secret.
+  It waits and retries a page that gets Cloudflare's rate-limit challenge (1, 2, then 4 minutes) or
+  a gateway error, HTTP 502, 503 or 504 (15, then 45 seconds), with at most 20 minutes of such
+  waiting per run. A page that still fails is reported as a failed scan.
 - `wpa11y.php` — stores each page's latest result in post meta and dismissals in the
   `wp_wpa11y_dismissals` table, and renders the admin screens.
 
